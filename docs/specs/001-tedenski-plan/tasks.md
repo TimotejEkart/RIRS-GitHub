@@ -78,7 +78,8 @@ Naloge po [`plan.md`](plan.md), po vrsti. Vsako sproti odkljukaj. Kjer piše **�
 - [x] T9.1 `backend`: `ruff check .`
 - [x] T9.2 `backend`: `python manage.py test`, `coverage run manage.py test` + `coverage report`
 - [x] T9.3 `frontend`: `npm run lint`, `npm test`
-- [ ] T9.4 Ročni pregled z `runserver`: tedni, dodajanje, status, brisanje, vpogled trenerja
-  (agent: strežnik teče, `/plan/` → prijava, `plan.js` in `style.css` 200; klikanje s prijavljenim uporabnikom opravi uporabnik)
+- [x] T9.4 Ročni pregled z `runserver`: tedni, dodajanje, status, brisanje, vpogled trenerja
+  (agent: strežnik teče, `/plan/` → prijava, `plan.js` in `style.css` 200; uporabnik ročno preveril dodajanje,
+  status, povzetek in brisanje samo pri planiranem)
 - [ ] T9.5 Commiti `feat:` / `test:` / `docs:` v slovenščini; `git push` in PR samo po potrditvi **⏸**
 - [ ] T9.6 CI na PR-ju zelen
