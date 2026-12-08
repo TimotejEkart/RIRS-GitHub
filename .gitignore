@@ -30,3 +30,6 @@ backend/.coverage
 backend/coverage-html/
 backend/coverage.xml
 frontend/coverage/
+
+# osebne nastavitve claude code
+.claude/settings.local.json

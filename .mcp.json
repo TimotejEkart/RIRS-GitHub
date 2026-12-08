@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@bytebase/dbhub@2.1.0", "--transport", "stdio", "--dsn", "${KARRABIM_DB_URL}"]
+    }
+  }
+}

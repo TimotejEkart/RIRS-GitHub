@@ -30,6 +30,28 @@ Na `main` je nastavljen branch protection: merge je mogoč samo prek pull reques
 
 Dodatni testi (Timotej Ekart): `backend/*/test_dodatni.py` (16 testov) in `frontend/tests/treningi.test.js` (8 testov). Frontend teste poženeš v mapi `frontend` z `npm install` in `npm test`.
 
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code**. Zaženeš ga v korenu repozitorija:
+
+```
+claude
+```
+
+Agent ob zagonu prebere `CLAUDE.md` (ta uvozi `AGENTS.md`), nastavitve v `.claude/settings.json` in MCP strežnike iz `.mcp.json`. Za MCP strežnik `postgres` mora biti nastavljena okoljska spremenljivka `KARRABIM_DB_URL` (povezava na lokalno bazo z uporabnikom samo za branje).
+
+| Datoteka | Namen |
+|---|---|
+| `AGENTS.md` | navodila za agenta: ukazi, struktura, konvencije, prepovedane spremembe, varnost |
+| `CLAUDE.md` | za Claude Code, uvozi `AGENTS.md` |
+| `.claude/settings.json` | dovoljeni, vprašani in prepovedani ukazi in datoteke; hook za lint |
+| `.claude/hooks/lint_datoteke.py` | po vsakem urejanju zažene Ruff ali ESLint na spremenjeni datoteki |
+| `.claude/skills/nova-stran/` | skill: nova stran (pogled, URL, predloga, testi) |
+| `.claude/skills/pisanje-testov/` | skill: backend in frontend testi po konvencijah projekta |
+| `.claude/skills/nov-adr/` | skill: nov ADR po predlogi |
+| `.mcp.json` | MCP strežnik `postgres` (DBHub) za pregled lokalne baze |
+| `docs/specs/` | specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`) |
+
 ## Dokumentacija
 
 - [Zasnova rešitve](docs/01-zasnova-resitve.md)
