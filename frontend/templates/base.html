@@ -13,6 +13,7 @@
       {% if user.is_authenticated %}
       <ul class="meni">
         <li data-meni="treningi"><a href="{% url 'treningi' %}">Treningi</a></li>
+        <li data-meni="plani"><a href="{% url 'plan_treningov' %}">Plan</a></li>
         <li data-meni="prehrana"><a href="{% url 'prehrana' %}">Prehrana</a></li>
         <li data-meni="casovnica"><a href="{% url 'casovnica' %}">Časovnica</a></li>
         <li data-meni="statistika"><a href="{% url 'zemljevid_misic' %}">Statistika</a></li>

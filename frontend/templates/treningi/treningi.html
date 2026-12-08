@@ -42,7 +42,7 @@
   <section class="pretekli">
     <h2>Pretekli treningi</h2>
     {% for t in pretekli %}
-    <article class="kartica trening">
+    <article class="kartica trening" id="trening-{{ t.pk }}">
       <div class="glava">
         <div>
           <h3><time datetime="{{ t.zacetek|date:'c' }}" title="{{ t.zacetek|date:'j. n. Y · H:i' }}">{{ t.zacetek|date:"j. n. Y" }}</time>{% if forloop.first %} <span class="znacka">zadnji</span>{% endif %}</h3>

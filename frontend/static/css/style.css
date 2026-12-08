@@ -155,6 +155,23 @@ tr.odstranjena td:first-child { color: var(--siva); text-decoration: line-throug
 .trening h3 { font-size: 19px; }
 .nalozi { display: block; margin: 0 auto; color: var(--siva); font-weight: 400; border: 0; }
 
+/* Plan treningov (spec 001) */
+.tedni { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 8px; }
+.povzetek { font-size: 18px; font-weight: 600; margin: 0 0 20px; }
+.teden { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+.dan-plana h2 { font-size: 18px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1.5px solid var(--crta); }
+.dan-plana .kartica { margin-bottom: 10px; padding: 12px; }
+.planirani h3 { font-size: 17px; }
+.planirani .vrstice { margin-top: 8px; }
+.planirani .vrstice li { padding: 5px 0; }
+.planirani.izpuscen { color: var(--siva); border-style: dashed; }
+.planirani > .pod { margin-top: 8px; font-size: 14px; }
+.status-plana { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; }
+.status-plana select { width: auto; max-width: 100%; padding: 5px 8px; font-size: 14px; }
+.izbrisi-plan { margin: 6px 0 0; }
+.prost { font-style: italic; }
+.dodaj-plan { max-width: 720px; margin-top: 12px; }
+
 /* Statistika (W2) */
 .zavihki { display: flex; gap: 4px; max-width: 780px; margin: 18px 0 24px; border-bottom: 1.5px solid var(--rob-polja); }
 .zavihki span { padding: 8px 12px; color: var(--siva); }

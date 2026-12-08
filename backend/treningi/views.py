@@ -4,13 +4,23 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
 
 from dostop.pravice import vidni_podatki
 from uporabniki.models import Uporabnik
 
-from .forms import ObdobjeForm, SerijaFormSet, TreningForm
-from .models import Serija, Trening
+from .forms import (
+    ObdobjeForm,
+    PlaniranaVajaFormSet,
+    PlaniraniTreningForm,
+    SerijaFormSet,
+    StatusPlaniranegaForm,
+    TreningForm,
+)
+from .models import Plan, PlaniranaVaja, PlaniraniTrening, Serija, Trening
+from .plan import dnevi_tedna, povzetek_tedna, zacetek_tedna
 from .zemljevid import obremenitev_misic
 
 
@@ -93,3 +103,105 @@ def zemljevid_misic(request, sportnik_id=None):
             ).exists(),
         },
     )
+
+
+def podatki_plana(sportnik, teden_od):
+    """Planirani treningi športnika po dnevih tedna in povzetek »Opravljeno X od Y« (spec 001)."""
+    planirani = list(
+        PlaniraniTrening.objects.filter(plan__sportnik=sportnik, plan__teden_od=teden_od)
+        .select_related("plan__sportnik", "trening")
+        .prefetch_related("vaje__vaja")
+    )
+    opravljeni, vsi = povzetek_tedna(planirani)
+    return {
+        "sportnik": sportnik,
+        "teden_od": teden_od,
+        "teden_do": teden_od + timedelta(days=6),
+        "prejsnji": teden_od - timedelta(days=7),
+        "naslednji": teden_od + timedelta(days=7),
+        "dnevi": [{"datum": d, "planirani": [p for p in planirani if p.datum == d]} for d in dnevi_tedna(teden_od)],
+        "opravljeni": opravljeni,
+        "vsi": vsi,
+    }
+
+
+def _na_teden(teden_od):
+    return redirect(f"{reverse('plan_treningov')}?teden={teden_od.isoformat()}")
+
+
+def _stran_plana(request, sportnik, teden_od, lahko_ureja, dodaj_form=None, vaje_formset=None, napacen_status=None):
+    """Izriše plan tedna; lastnik dobi obrazce, trener samo branje. Neveljaven obrazec ostane z napakami."""
+    kontekst = {**podatki_plana(sportnik, teden_od), "lahko_ureja": lahko_ureja}
+    if lahko_ureja:
+        for dan in kontekst["dnevi"]:
+            for p in dan["planirani"]:
+                if napacen_status is not None and napacen_status.instance.pk == p.pk:
+                    p.status_form = napacen_status
+                else:
+                    p.status_form = StatusPlaniranegaForm(instance=p, auto_id=f"id_pt{p.pk}_%s")
+        kontekst["dodaj_form"] = dodaj_form if dodaj_form is not None else PlaniraniTreningForm(teden_od=teden_od)
+        kontekst["vaje_formset"] = vaje_formset if vaje_formset is not None else PlaniranaVajaFormSet(prefix="vaje")
+    return render(request, "treningi/plan_treningov.html", kontekst)
+
+
+@login_required
+def plan_treningov(request):
+    """Tedenski plan treningov športnika: prikaz po dnevih in dodajanje planiranega treninga (spec 001)."""
+    teden_od = zacetek_tedna(request.GET.get("teden"))
+    dodaj_form = PlaniraniTreningForm(request.POST or None, teden_od=teden_od)
+    vaje_formset = PlaniranaVajaFormSet(request.POST or None, prefix="vaje")
+    # oba obrazca preverimo vedno, da se pokažejo vse napake hkrati
+    if request.method == "POST" and all([dodaj_form.is_valid(), vaje_formset.is_valid()]):
+        with transaction.atomic():
+            plan, _ = Plan.objects.get_or_create(sportnik=request.user, teden_od=teden_od)
+            planirani = dodaj_form.save(commit=False)
+            planirani.plan = plan
+            planirani.save()
+            PlaniranaVaja.objects.bulk_create(
+                [PlaniranaVaja(planirani_trening=planirani, **f.cleaned_data) for f in vaje_formset if f.cleaned_data]
+            )
+        return _na_teden(teden_od)
+    return _stran_plana(request, request.user, teden_od, True, dodaj_form, vaje_formset)
+
+
+@login_required
+@require_GET
+def plan_sportnika(request, sportnik_id):
+    """Plan športnika za trenerja z aktivnim dostopom, samo branje (spec 001, AC7)."""
+    sportnik = get_object_or_404(Uporabnik, pk=sportnik_id)
+    teden_od = zacetek_tedna(request.GET.get("teden"))
+    if sportnik == request.user:
+        return _na_teden(teden_od) if "teden" in request.GET else redirect("plan_treningov")
+    if "plani" not in vidni_podatki(request.user, sportnik):
+        raise Http404
+    return _stran_plana(request, sportnik, teden_od, False)
+
+
+@login_required
+@require_POST
+def oznaci_planirani_trening(request, pk):
+    """Označi lasten planiran trening kot opravljen (lahko s povezavo na trening) ali izpuščen (AC4)."""
+    planirani = get_object_or_404(
+        PlaniraniTrening.objects.select_related("plan__sportnik"), pk=pk, plan__sportnik=request.user
+    )
+    teden_od = planirani.plan.teden_od
+    form = StatusPlaniranegaForm(request.POST, instance=planirani, auto_id=f"id_pt{pk}_%s")
+    if form.is_valid():
+        form.save()
+        return _na_teden(teden_od)
+    return _stran_plana(request, request.user, teden_od, True, napacen_status=form)
+
+
+@login_required
+@require_POST
+def izbrisi_planirani_trening(request, pk):
+    """Izbriše lasten planiran trening s statusom »planiran«; opravljenega ali izpuščenega ne (AC6)."""
+    planirani = get_object_or_404(
+        PlaniraniTrening.objects.select_related("plan"),
+        pk=pk,
+        plan__sportnik=request.user,
+        status=PlaniraniTrening.Status.PLANIRAN,
+    )
+    teden_od = planirani.plan.teden_od
+    planirani.delete()
+    return _na_teden(teden_od)

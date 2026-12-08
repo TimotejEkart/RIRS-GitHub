@@ -89,3 +89,63 @@ class Serija(models.Model):
 
     def __str__(self):
         return f"{self.vaja}: {self.ponovitve} × {self.teza_kg:g} kg"
+
+
+class Plan(models.Model):
+    """Tedenski plan treningov športnika (spec 001, ADR 0010). Različice plana (US-06) še niso del modela."""
+
+    sportnik = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="plani")
+    teden_od = models.DateField(help_text="Ponedeljek tedna.")
+
+    class Meta:
+        verbose_name = "plan"
+        verbose_name_plural = "plani"
+        ordering = ["-teden_od"]
+        # začasno: z različicami plana (US-06) bo lahko več planov na teden
+        constraints = [models.UniqueConstraint(fields=["sportnik", "teden_od"], name="en_plan_na_teden")]
+
+    def __str__(self):
+        return f"plan od {self.teden_od.day}. {self.teden_od.month}. {self.teden_od.year}"
+
+
+class PlaniraniTrening(models.Model):
+    """En trening v planu na določen dan (docs/03). Opravljen se lahko poveže z zabeleženim treningom (ADR 0010)."""
+
+    class Status(models.TextChoices):
+        PLANIRAN = "PLANIRAN", "planiran"
+        OPRAVLJEN = "OPRAVLJEN", "opravljen"
+        IZPUSCEN = "IZPUSCEN", "izpuščen"
+
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name="treningi")
+    datum = models.DateField()
+    naziv = models.CharField(max_length=50, blank=True)
+    status = models.CharField(max_length=10, choices=Status, default=Status.PLANIRAN)
+    trening = models.OneToOneField(
+        Trening, on_delete=models.SET_NULL, null=True, blank=True, related_name="planirani_trening"
+    )
+
+    class Meta:
+        verbose_name = "planirani trening"
+        verbose_name_plural = "planirani treningi"
+        ordering = ["datum", "id"]
+
+    def __str__(self):
+        opis = f"plan. trening {self.datum.day}. {self.datum.month}. {self.datum.year}"
+        return f"{opis} – {self.naziv}" if self.naziv else opis
+
+
+class PlaniranaVaja(models.Model):
+    """Vaja na planiranem treningu s številom serij in ponovitev (docs/03). Ista vaja se lahko ponovi."""
+
+    planirani_trening = models.ForeignKey(PlaniraniTrening, on_delete=models.CASCADE, related_name="vaje")
+    vaja = models.ForeignKey(Vaja, on_delete=models.PROTECT)
+    st_serij = models.PositiveSmallIntegerField()
+    st_ponovitev = models.PositiveSmallIntegerField()
+
+    class Meta:
+        verbose_name = "planirana vaja"
+        verbose_name_plural = "planirane vaje"
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"{self.vaja} {self.st_serij} × {self.st_ponovitev}"
