@@ -11,7 +11,18 @@
       "Bash(npm run test:coverage)",
       "Bash(git status)",
       "Bash(git diff *)",
-      "Bash(git log *)"
+      "Bash(git log *)",
+      "PowerShell(Push-Location backend)",
+      "PowerShell(Push-Location frontend)",
+      "PowerShell(Pop-Location)",
+      "PowerShell(ruff check *)",
+      "PowerShell(.\\venv\\Scripts\\ruff.exe check *)",
+      "PowerShell(python manage.py test)",
+      "PowerShell(python manage.py test *)",
+      "PowerShell(.\\venv\\Scripts\\python.exe manage.py test)",
+      "PowerShell(.\\venv\\Scripts\\python.exe manage.py test *)",
+      "PowerShell(npm run lint)",
+      "PowerShell(npm test)"
     ],
     "ask": [
       "Bash(git push *)",
