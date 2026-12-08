@@ -80,6 +80,6 @@ Naloge po [`plan.md`](plan.md), po vrsti. Vsako sproti odkljukaj. Kjer piše **�
 - [x] T9.3 `frontend`: `npm run lint`, `npm test`
 - [x] T9.4 Ročni pregled z `runserver`: tedni, dodajanje, status, brisanje, vpogled trenerja
   (agent: strežnik teče, `/plan/` → prijava, `plan.js` in `style.css` 200; uporabnik ročno preveril dodajanje,
-  status, povzetek in brisanje samo pri planiranem)
-- [ ] T9.5 Commiti `feat:` / `test:` / `docs:` v slovenščini; `git push` in PR samo po potrditvi **⏸**
-- [ ] T9.6 CI na PR-ju zelen
+  status, povzetek, brisanje samo pri planiranem in premikanje med tedni, npr. `?teden=2026-12-07`)
+- [x] T9.5 Commiti `feat:` / `test:` / `docs:` v slovenščini; `git push` in PR samo po potrditvi **⏸** (PR #9 odprl uporabnik)
+- [x] T9.6 CI na PR-ju zelen
