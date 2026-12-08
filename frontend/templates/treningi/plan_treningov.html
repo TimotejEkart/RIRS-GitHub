@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+{% block naslov %}{% if lahko_ureja %}Plan treningov{% else %}Plan – {{ sportnik.ime }}{% endif %}{% endblock %}
+{% block meni %}{% if lahko_ureja %}plani{% else %}sportniki{% endif %}{% endblock %}
+{% block vsebina %}
+{% if lahko_ureja %}{% url 'plan_treningov' as osnova %}{% else %}{% url 'plan_sportnika' sportnik.pk as osnova %}{% endif %}
+{% if not lahko_ureja %}<p class="drobtine"><a href="{% url 'moji_sportniki' %}">Moji športniki</a> / {{ sportnik.ime }}</p>{% endif %}
+<h1>{% if lahko_ureja %}Plan treningov{% else %}Plan – {{ sportnik.ime }}{% endif %}</h1>
+
+<nav class="tedni" aria-label="Izbira tedna">
+  <a href="{{ osnova }}?teden={{ prejsnji|date:'Y-m-d' }}">← prejšnji teden</a>
+  <strong>{{ teden_od|date:"j. n." }} – {{ teden_do|date:"j. n. Y" }}</strong>
+  <a href="{{ osnova }}?teden={{ naslednji|date:'Y-m-d' }}">naslednji teden →</a>
+</nav>
+<p class="povzetek">Opravljeno {{ opravljeni }} od {{ vsi }}</p>
+
+<div class="teden">
+  {% for dan in dnevi %}
+  <section class="dan-plana" aria-labelledby="dan-{{ dan.datum|date:'Y-m-d' }}">
+    <h2 id="dan-{{ dan.datum|date:'Y-m-d' }}"><span class="dan-ime">{{ dan.datum|date:"l" }}</span> <span class="pod">{{ dan.datum|date:"j. n." }}</span></h2>
+    {% for p in dan.planirani %}
+    <article class="kartica planirani {{ p.status|lower }}">
+      <div class="glava">
+        <h3>{{ p.naziv|default:"Trening" }}</h3>
+        <span class="znacka{% if p.status == 'OPRAVLJEN' %} temna{% endif %} desno">{{ p.get_status_display }}</span>
+      </div>
+      <ul class="vrstice">
+        {% for v in p.vaje.all %}<li>{{ v }}</li>{% endfor %}
+      </ul>
+      {% if p.trening %}
+      <p class="pod">Zabeležen trening:
+        {% if lahko_ureja %}<a href="{% url 'treningi' %}#trening-{{ p.trening.pk }}">{{ p.trening.zacetek|date:"H:i" }} · {{ p.trening.trajanje_min }} min</a>
+        {% else %}{{ p.trening.zacetek|date:"H:i" }} · {{ p.trening.trajanje_min }} min{% endif %}
+      </p>
+      {% endif %}
+      {% if lahko_ureja %}
+      <form method="post" action="{% url 'oznaci_planirani_trening' p.pk %}" class="status-plana">
+        {% csrf_token %}
+        <label class="sr-only" for="{{ p.status_form.status.id_for_label }}">Status</label>
+        {{ p.status_form.status }}
+        <span class="izbira-treninga">
+          <label class="sr-only" for="{{ p.status_form.trening.id_for_label }}">Zabeležen trening</label>
+          {{ p.status_form.trening }}
+        </span>
+        <button type="submit" class="majhen">Shrani</button>
+        {{ p.status_form.non_field_errors }}{{ p.status_form.status.errors }}{{ p.status_form.trening.errors }}
+      </form>
+      {% if p.status == "PLANIRAN" %}
+      <form method="post" action="{% url 'izbrisi_planirani_trening' p.pk %}" class="izbrisi-plan">
+        {% csrf_token %}
+        <button type="submit" class="majhen">Izbriši</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </article>
+    {% empty %}
+    <p class="pod prost">Prost dan</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+
+{% if lahko_ureja %}
+<section class="dodaj-plan">
+  <h2>Dodaj planiran trening</h2>
+  <form method="post" action="{{ osnova }}?teden={{ teden_od|date:'Y-m-d' }}" class="kartica">
+    {% csrf_token %}
+    {{ vaje_formset.management_form }}
+    {{ dodaj_form.non_field_errors }}
+    <div class="spodaj">
+      {% include "_polje.html" with polje=dodaj_form.datum %}
+      {% include "_polje.html" with polje=dodaj_form.naziv %}
+    </div>
+    <div class="oznaka">Vaje</div>
+    {% if vaje_formset.non_form_errors %}<p class="napaka">Dodaj vsaj eno vajo.</p>{% endif %}
+    <table class="serije-tabela">
+      <thead><tr><th>Vaja</th><th>Serije</th><th>Ponovitve</th></tr></thead>
+      <tbody id="vaje-plana">
+        {% for f in vaje_formset %}
+        <tr class="vaja-plana">
+          <td>{{ f.vaja }}</td>
+          <td>{{ f.st_serij }}</td>
+          <td>{{ f.st_ponovitev }}</td>
+        </tr>
+        {% if f.errors %}<tr><td colspan="3" class="napaka">{% for napaka in f.errors.values %}{{ napaka.0 }} {% endfor %}</td></tr>{% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="crtkan" id="dodaj-vajo" hidden>+ Dodaj vajo</button>
+    <div class="spodaj">
+      <button type="submit" class="glavni desno">Shrani v plan</button>
+    </div>
+  </form>
+</section>
+<script src="{% static 'js/plan.js' %}"></script>
+{% endif %}
+{% endblock %}

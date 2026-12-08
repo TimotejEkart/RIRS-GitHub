@@ -74,6 +74,15 @@ ESLint, Vitest) in popravi napake. Isti ukazi tečejo v CI na vsakem PR-ju; PR m
 Po vsakem urejanju datoteke hook (`.claude/hooks/lint_datoteke.py`) sam zažene Ruff ali ESLint
 na tej datoteki in ti vrne napake.
 
+## Delo v terminalu
+
+- Delovna mapa je že koren repozitorija: ukazov ne začenjaj s `cd` v koren. V PowerShellu
+  delovna mapa ostane med ukazi (in `&&` v Windows PowerShell 5.1 ne obstaja), zato za ukaze
+  v podmapi uporabi `Push-Location backend; <ukaz>; Pop-Location` (enako za `frontend`).
+- Hook po urejanju zažene `ruff --fix`, ki odstrani neuporabljene uvoze. Zato najprej dodaj
+  kodo, ki uvoz uporablja, in šele nato uvoz (ali oboje v istem urejanju).
+- `zapiski.txt` in `zapiski-slike/` v korenu so osebni zapiski uporabnika: ne beri jih, ne spreminjaj in ne commitaj.
+
 ## Konvencije
 
 - Imena modelov, polj, funkcij, URL-jev in predlog so slovenska, brez šumnikov v kodi

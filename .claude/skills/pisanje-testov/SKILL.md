@@ -24,6 +24,7 @@ da stran vrne 200.
 - **Dostop strokovnjaka:** `Dostop.objects.create(sportnik=ana, strokovnjak=tomaz, vrsta="TRENER", status="AKTIVEN")`.
 - **Imena testov:** slovensko, opisno, kaj se zgodi: `test_tujega_plana_ni_mogoce_odpreti`.
   Ko test pokriva sprejemni kriterij zgodbe, ime začni z `test_usNN_acN_` (npr. `test_us06_ac2_prilagoditev_ustvari_novo_razlicico`).
+  Če `docs/specs/NNN-*/spec.md` določa drugačno poimenovanje (npr. `test_s001_acN_`), ima spec prednost pred tem primerom.
 - **Kaj vedno pokriti pri novi strani:**
   1. neprijavljen uporabnik → `assertRedirects(..., "/prijava/?next=<url>")`,
   2. uspešen vnos → objekt v bazi z ustreznimi polji + preusmeritev,
