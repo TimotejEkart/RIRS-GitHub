@@ -11,10 +11,10 @@ Uporabljena bo relacijska podatkovna baza (PostgreSQL), ker so podatki med seboj
 | **Vaja** | id, ime, opis | Seznam vaj, ki ga ureja administrator. |
 | **Misica** | id, ime, pogled (SPREDAJ / ZADAJ) | V MVP so to večje mišične skupine (npr. prsa, biceps, kvadriceps), ki se prikažejo na zemljevidu mišic. |
 | **VajaMisica** | vaja_id, misica_id, tip (GLAVNA / POMOZNA) | Katere mišice vaja obremeni. Glavna šteje 1, pomožna 0,5. |
-| **Plan** | id, sportnik_id, avtor_id, izvorni_plan_id (lahko prazno), teden_od, status (OSNUTEK / PREDLAGAN / AKTIVEN / ZAMENJAN / ZAKLJUCEN), opomba | Tedenski plan. Avtor je športnik sam ali trener. Ko športnik prilagodi trenerjev predlog, nastane nov plan, ki kaže na izvorni predlog (izvorni_plan_id), predlog pa dobi status ZAMENJAN. Tako trener vidi obe različici. |
-| **PlaniraniTrening** | id, plan_id, dan, naziv, status (PLANIRAN / OPRAVLJEN / IZPUSCEN) | En trening v planu (npr. »ponedeljek – noge«). |
+| **Plan** | id, sportnik_id, avtor_id, izvorni_plan_id (lahko prazno), teden_od, status (OSNUTEK / PREDLAGAN / AKTIVEN / ZAMENJAN / ZAKLJUCEN), opomba | Tedenski plan. Avtor je športnik sam ali trener. Ko športnik prilagodi trenerjev predlog, nastane nov plan, ki kaže na izvorni predlog (izvorni_plan_id), predlog pa dobi status ZAMENJAN. Tako trener vidi obe različici. Spec 001 je izvedel samo sportnik_id in teden_od (en plan na športnika na teden); avtor, izvorni plan in status pridejo z različicami (ADR 0010). |
+| **PlaniraniTrening** | id, plan_id, datum, naziv, status (PLANIRAN / OPRAVLJEN / IZPUSCEN), trening_id (lahko prazno, enolično) | En trening v planu na določen dan tedna (npr. »torek – noge«). Opravljen je lahko povezan z dejansko zabeleženim treningom istega dne (ADR 0010). |
 | **PlaniranaVaja** | id, planirani_trening_id, vaja_id, st_serij, st_ponovitev | Katere vaje naj športnik naredi na planiranem treningu. |
-| **Trening** | id, uporabnik_id, planirani_trening_id (lahko prazno), zacetek, trajanje_min, porabljene_kcal, opomba | Dejansko opravljen trening. Če je bil po planu, je povezan s planiranim treningom. Porabljene kalorije v MVP vnese športnik. |
+| **Trening** | id, uporabnik_id, zacetek, trajanje_min, porabljene_kcal, opomba | Dejansko opravljen trening. Če je bil po planu, nanj kaže planirani trening (PlaniraniTrening.trening_id). Porabljene kalorije v MVP vnese športnik. |
 | **Serija** | id, trening_id, vaja_id, zaporedna_st, ponovitve, teza_kg | Ena serija vaje na treningu. Iz serij se računa zemljevid mišic. |
 | **Vnos** | id, uporabnik_id, trening_id (lahko prazno), cas, tip (VODA / OBROK / POCUTJE / TEZA), kolicina, opis | En vnos na časovnici: voda (ml), obrok (ocenjene kcal + besedni opis, kaj je športnik jedel), počutje (1–5) ali teža (kg). Počutje je lahko vezano na trening (trening_id) ali na poljuben del dneva. |
 | **DnevniCilj** | id, sportnik_id, avtor_id, kcal, voda_ml, velja_od, status (PREDLAGAN / AKTIVEN / ZAVRNJEN / ZAMENJAN) | Dnevni cilj kalorij in vode. Avtor je športnik sam ali prehranski svetovalec. Športnikov cilj je takoj AKTIVEN, svetovalčev je PREDLAGAN, dokler ga športnik ne sprejme ali zavrne. Ko začne veljati nov cilj, stari dobi status ZAMENJAN. Ker se stari cilji hranijo, grafi za pretekle dni primerjajo vnos s ciljem, ki je veljal tisti dan. |
@@ -29,7 +29,7 @@ Uporabljena bo relacijska podatkovna baza (PostgreSQL), ker so podatki med seboj
 - Uporabnik 1 : N Plan (kot športnik) in 1 : N Plan (kot avtor)
 - Plan 0..1 : N Plan (prilagojeni plan kaže na izvorni predlog)
 - Plan 1 : N PlaniraniTrening 1 : N PlaniranaVaja N : 1 Vaja
-- PlaniraniTrening 1 : 0..1 Trening
+- PlaniraniTrening 0..1 : 0..1 Trening (tuji ključ je na PlaniraniTrening, ADR 0010)
 - Uporabnik 1 : N DnevniCilj (kot športnik in kot avtor)
 - Trening 1 : N Vnos (počutje po treningu)
 - Trening 1 : N Komentar, Vnos 1 : N Komentar
@@ -41,7 +41,7 @@ Uporabljena bo relacijska podatkovna baza (PostgreSQL), ker so podatki med seboj
 | Dostop | POVABLJEN → AKTIVEN → PREKLICAN | športnik povabi, povabljeni sprejme, športnik prekliče |
 | Plan (trenerjev predlog) | OSNUTEK → PREDLAGAN → AKTIVEN (sprejet) ali ZAMENJAN (prilagojen) | trener pripravi in predlaga, športnik sprejme ali prilagodi |
 | Plan (športnikov ali prilagojen) | OSNUTEK → AKTIVEN → ZAKLJUCEN | športnik; ob koncu tedna sistem |
-| PlaniraniTrening | PLANIRAN → OPRAVLJEN ali IZPUSCEN | športnik |
+| PlaniraniTrening | PLANIRAN → OPRAVLJEN ali IZPUSCEN; OPRAVLJEN ↔ IZPUSCEN (popravek), nazaj v PLANIRAN ne | športnik |
 | DnevniCilj | PREDLAGAN → AKTIVEN ali ZAVRNJEN; AKTIVEN → ZAMENJAN | svetovalec predlaga, športnik sprejme ali zavrne; ob novem cilju sistem |
 
 ## Razširitev za podrobnejši model telesa (kasnejša nadgradnja)
@@ -145,9 +145,10 @@ erDiagram
     PLANIRANI_TRENING {
         int id PK
         int plan_id FK
-        string dan
+        date datum
         string naziv
         string status "PLANIRAN / OPRAVLJEN / IZPUSCEN"
+        int trening_id FK "lahko prazno, enolicno"
     }
     PLANIRANA_VAJA {
         int id PK
@@ -159,7 +160,6 @@ erDiagram
     TRENING {
         int id PK
         int uporabnik_id FK
-        int planirani_trening_id FK "lahko prazno"
         datetime zacetek
         int trajanje_min
         int porabljene_kcal
