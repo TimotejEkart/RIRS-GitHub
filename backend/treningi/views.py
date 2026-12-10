@@ -20,7 +20,7 @@ from .forms import (
     TreningForm,
 )
 from .models import Plan, PlaniranaVaja, PlaniraniTrening, Serija, Trening
-from .plan import dnevi_tedna, povzetek_tedna, zacetek_tedna
+from .plan import dnevi_tedna, izpolnjevanje_tednov, odstotek, povzetek_tedna, zacetek_tedna
 from .zemljevid import obremenitev_misic
 
 
@@ -106,13 +106,17 @@ def zemljevid_misic(request, sportnik_id=None):
 
 
 def podatki_plana(sportnik, teden_od):
-    """Planirani treningi športnika po dnevih tedna in povzetek »Opravljeno X od Y« (spec 001)."""
+    """Planirani treningi športnika po dnevih tedna, povzetek »Opravljeno X od Y (Z %)« (spec 001, 002)
+    in pregled izpolnjevanja zadnjih tednov, vezan na tekoči teden (spec 002)."""
     planirani = list(
         PlaniraniTrening.objects.filter(plan__sportnik=sportnik, plan__teden_od=teden_od)
         .select_related("plan__sportnik", "trening")
         .prefetch_related("vaje__vaja")
     )
     opravljeni, vsi = povzetek_tedna(planirani)
+    izpolnjevanje = izpolnjevanje_tednov(sportnik)
+    for t in izpolnjevanje:
+        t["izbran"] = t["teden_od"] == teden_od
     return {
         "sportnik": sportnik,
         "teden_od": teden_od,
@@ -122,6 +126,8 @@ def podatki_plana(sportnik, teden_od):
         "dnevi": [{"datum": d, "planirani": [p for p in planirani if p.datum == d]} for d in dnevi_tedna(teden_od)],
         "opravljeni": opravljeni,
         "vsi": vsi,
+        "odstotek": odstotek(opravljeni, vsi),
+        "izpolnjevanje": izpolnjevanje,
     }
 
 

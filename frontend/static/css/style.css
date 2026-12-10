@@ -172,6 +172,10 @@ tr.odstranjena td:first-child { color: var(--siva); text-decoration: line-throug
 .prost { font-style: italic; }
 .dodaj-plan { max-width: 720px; margin-top: 12px; }
 
+/* Izpolnjevanje plana (spec 002) */
+.izpolnjevanje { max-width: 520px; margin: 28px 0 12px; }
+.izpolnjevanje tr.izbran { font-weight: 600; }
+
 /* Statistika (W2) */
 .zavihki { display: flex; gap: 4px; max-width: 780px; margin: 18px 0 24px; border-bottom: 1.5px solid var(--rob-polja); }
 .zavihki span { padding: 8px 12px; color: var(--siva); }
