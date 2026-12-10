@@ -7,4 +7,5 @@ urlpatterns = [
     path("", include("dostop.urls")),
     path("", include("vnosi.urls")),
     path("", include("treningi.urls")),
+    path("api/", include("api.urls")),
 ]

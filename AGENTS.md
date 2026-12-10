@@ -17,6 +17,8 @@ upodobljene predloge (ni ločenega SPA frontenda). Jezik projekta je slovenšči
 | `backend/dostop/` | povabila trenerja/svetovalca, `pravice.py` (kdo vidi katere podatke) |
 | `backend/treningi/` | vaje, mišice, treningi, serije, zemljevid mišic, `fixtures/zacetni_podatki.json` |
 | `backend/vnosi/` | voda, obroki, cilji, počutje, teža, komentarji, časovnica |
+| `backend/api/` | JSON API za MCP strežnik (`/api/...`, prijava prek seje) |
+| `mcp-server/` | MCP strežnik `karrabim` za uporabo aplikacije (glej `mcp-server/README.md`) |
 | `frontend/templates/<aplikacija>/` | Django predloge, vse dedujejo `base.html` |
 | `frontend/static/css`, `frontend/static/js` | slogi in JS (`body-muscles/` je zunanja knjižnica) |
 | `frontend/tests/` | Vitest testi za JS |
@@ -119,3 +121,8 @@ na tej datoteki in ti vrne napake.
 `.mcp.json` vsebuje strežnik `postgres` (DBHub) za lokalno bazo. Povezavo bere iz okoljske
 spremenljivke `KARRABIM_DB_URL` (uporabnik `agent_ro`, samo branje). Uporabi ga za pregled
 tabel in podatkov, npr. po migraciji. Podatkov prek MCP ne spreminjaj.
+
+Strežnik `karrabim` (`mcp-server/`) uporablja aplikacijo prek `/api/` z ločenim računom za agenta
+(`KARRABIM_AGENT_UPORABNIK`, `KARRABIM_AGENT_GESLO`, neobvezno `KARRABIM_URL`). Uporabi ga, ko moraš
+aplikacijo preizkusiti kot uporabnik (plan tedna, vaje). Pri spremembi `backend/api/` posodobi tudi
+`mcp-server/` in njegove teste (`python -m unittest discover -s tests -t .` v `mcp-server/`).
