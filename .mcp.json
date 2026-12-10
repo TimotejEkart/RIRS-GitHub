@@ -3,6 +3,15 @@
     "postgres": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@bytebase/dbhub@2.1.0", "--transport", "stdio", "--dsn", "${KARRABIM_DB_URL}"]
+    },
+    "karrabim": {
+      "command": "backend/venv/Scripts/python.exe",
+      "args": ["mcp-server/streznik.py"],
+      "env": {
+        "KARRABIM_URL": "${KARRABIM_URL:-http://127.0.0.1:8000}",
+        "KARRABIM_AGENT_UPORABNIK": "${KARRABIM_AGENT_UPORABNIK}",
+        "KARRABIM_AGENT_GESLO": "${KARRABIM_AGENT_GESLO}"
+      }
     }
   }
 }
