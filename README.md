@@ -49,7 +49,8 @@ Agent ob zagonu prebere `CLAUDE.md` (ta uvozi `AGENTS.md`), nastavitve v `.claud
 | `.claude/skills/nova-stran/` | skill: nova stran (pogled, URL, predloga, testi) |
 | `.claude/skills/pisanje-testov/` | skill: backend in frontend testi po konvencijah projekta |
 | `.claude/skills/nov-adr/` | skill: nov ADR po predlogi |
-| `.mcp.json` | MCP strežnik `postgres` (DBHub) za pregled lokalne baze |
+| `.mcp.json` | MCP strežnika `postgres` (DBHub, pregled lokalne baze) in `karrabim` (uporaba aplikacije) |
+| `mcp-server/` | lasten MCP strežnik `karrabim` (orodja, viri, zagon: `mcp-server/README.md`) |
 | `docs/specs/` | specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`) |
 
 ## Dokumentacija
