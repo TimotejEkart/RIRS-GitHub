@@ -12,7 +12,7 @@
   <strong>{{ teden_od|date:"j. n." }} – {{ teden_do|date:"j. n. Y" }}</strong>
   <a href="{{ osnova }}?teden={{ naslednji|date:'Y-m-d' }}">naslednji teden →</a>
 </nav>
-<p class="povzetek">Opravljeno {{ opravljeni }} od {{ vsi }}</p>
+<p class="povzetek">{% if vsi %}Opravljeno {{ opravljeni }} od {{ vsi }} ({{ odstotek }} %){% else %}ni plana{% endif %}</p>
 
 <div class="teden">
   {% for dan in dnevi %}
@@ -59,6 +59,21 @@
   </section>
   {% endfor %}
 </div>
+
+<section class="izpolnjevanje" aria-labelledby="izpolnjevanje-naslov">
+  <h2 id="izpolnjevanje-naslov">Izpolnjevanje plana</h2>
+  <table class="tabela">
+    <thead><tr><th>Teden</th><th>Izpolnjenost</th></tr></thead>
+    <tbody>
+      {% for t in izpolnjevanje %}
+      <tr{% if t.izbran %} class="izbran" aria-current="true"{% endif %}>
+        <td><a href="{{ osnova }}?teden={{ t.teden_od|date:'Y-m-d' }}">{{ t.teden_od|date:"j. n." }} – {{ t.teden_do|date:"j. n. Y" }}</a></td>
+        <td>{% if t.vsi %}{{ t.odstotek }} % ({{ t.opravljeni }} od {{ t.vsi }}){% else %}ni plana{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
 
 {% if lahko_ureja %}
 <section class="dodaj-plan">
